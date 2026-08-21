@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limbus Company Faction Quiz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101014;color:#eee;font-family:Arial,sans-serif}
+header{text-align:center;padding:28px 16px;background:#17171d;border-bottom:1px solid #333}
+h1{margin:0 0 8px}header p{margin:0;color:#aaa}
+main{max-width:900px;margin:auto;padding:20px 14px}.progress{height:8px;background:#292931;border-radius:9px;margin-bottom:20px}
+#bar{height:100%;background:#c8a6ff;width:0;border-radius:9px;transition:.2s}
+.card,.resultbox{background:#19191f;border:1px solid #373741;border-radius:14px;padding:22px}
+h2{line-height:1.4}.small{color:#999;font-size:13px}.choice{width:100%;margin:8px 0;padding:14px;text-align:left;background:#23232b;color:#eee;border:1px solid #3a3a45;border-radius:10px;cursor:pointer;font-size:15px}
+.choice:hover,.choice.selected{border-color:#c8a6ff;background:#302a3d}.factions{display:block;color:#a89abb;font-size:12px;margin-top:6px}
+.next,.restart{width:100%;padding:14px;margin-top:15px;border:0;border-radius:10px;font-weight:bold;cursor:pointer}.next{background:#c8a6ff;color:#17131d}.next:disabled{opacity:.35}.restart{background:#eee;color:#111}
+#result{display:none}.big{font-size:30px;font-weight:bold;color:#c8a6ff;margin:8px 0}.score{margin:12px 0}.track{height:8px;background:#292931;border-radius:9px;overflow:hidden}.fill{height:100%;background:#8f75bb}
+</style>
+</head>
+<body>
+<header><h1>Limbus Company Faction Personality Quiz</h1><p>15 questions • 9 archetypes • 26 factions</p></header>
+<main>
+<div id="quiz"><div class="progress"><div id="bar"></div></div><div class="card">
+<div class="small" id="count"></div><h2 id="question"></h2><div id="choices"></div>
+<button class="next" id="next" disabled>Next</button></div></div>
+<div id="result"><div class="resultbox"><div class="small">YOUR RESULT</div><div class="big" id="winner"></div><p id="desc"></p><h3>Score breakdown</h3><div id="scores"></div><button class="restart" onclick="restart()">Take it again</button></div></div>
+</main>
+<script>
+const groups=[
+["Order & Responsibility",["Hana Association","Tres Association","Öufi Association"],"You value structure, accountability, standards and dependable systems."],
+["Protection & Camaraderie",["Zwei Association","Liu Association","Dawn Office"],"You are driven by loyalty, teamwork, protection and standing beside your people."],
+["Strength & Independence",["Cinq Association","Blade Lineage","MultiCrack Office"],"You value personal ability, self-improvement, independence and strength."],
+["Knowledge & Investigation",["Seven Association","Dieci Association","Udjat"],"You prefer understanding, investigation, observation and hidden knowledge."],
+["Efficiency & Pursuit",["Shi Association","Devyat' Association","Fanghunt Office"],"You focus intensely on objectives, discipline, efficiency and persistence."],
+["Hierarchy & Obedience",["The Thumb","The Index","The Pinky"],"You place importance on structure, authority, principles, obligations and calculation."],
+["Family & Survival",["The Middle","Dead Rabbits","Molar Boatworks"],"You prioritize your people, community, loyalty and practical survival."],
+["Creativity & Expression",["The Ring","Los Mariachis","Rosespanner Workshop"],"You value individuality, creativity, experimentation and enjoyment."],
+["Ideals & Long-Term Plans",["Yurodiviye","House of Spiders"],"You are motivated by larger causes, long-term objectives and ideas beyond yourself."]
+];
+
+const texts=[
+["Take control, establish structure, and figure out what everyone is responsible for.","Make sure everyone is safe and bring everyone together before deciding what to do.","Step forward yourself and deal with the danger rather than waiting for someone else.","Stop and observe the situation carefully before making a decision.","Identify the objective and focus completely on accomplishing it efficiently.","Figure out the existing rules, hierarchy, or instructions and follow the established structure.","Make sure the people you care about are together and protect your group.","Try an unconventional solution or use creativity to make the situation manageable.","Look beyond the immediate problem and think about the larger reason it exists."],
+["Find out exactly what happened and make sure the person responsible is held accountable.","Immediately support the person and make sure they don't face it alone.","Confront the person responsible and make it clear you won't tolerate it.","Investigate first so you understand why it happened before acting.","Remove the immediate threat as quickly and efficiently as possible.","Determine what rules, agreements, or authority apply and act accordingly.","If someone hurts your people, make sure they understand there are consequences.","Find an unusual way to help and keep the person from being crushed emotionally.","Ask why this kind of unfairness exists and consider changing its cause."],
+["Responsibility, stability, and knowing things are handled properly.","The people around you and knowing you can depend on each other.","Becoming stronger, more capable, and independent.","Learning, discovering things, and understanding what others don't.","Having a goal and pushing yourself until you accomplish it.","Following a system, principle, hierarchy, or set of rules that gives your actions meaning.","Protecting your family, friends, community, or people you consider your own.","Creating, expressing yourself, enjoying life, or doing things your own way.","Pursuing something bigger than yourself, even if it takes years or sacrifices."],
+["Figure out exactly what went wrong and decide how it should be addressed.","Help them recover first, then work together to fix the consequences.","Tell them directly they need to improve and expect them to become better.","Ask questions and investigate why they made the mistake before judging them.","Fix the consequences immediately and worry about blame afterward.","Determine which rules or obligations were violated and deal with it accordingly.","Forgive it if they're one of your own, but remember it if it puts your group in danger.","Turn the mistake into something useful or humorous instead of letting it destroy morale.","Ask whether the circumstances themselves caused the mistake."],
+["Someone reliable who takes responsibility and keeps things organized.","Someone who protects others and never abandons their friends.","Someone strong and skilled who doesn't need to depend on others.","Someone intelligent who can uncover truths and understand complicated things.","Someone disciplined who never gives up on their objective.","Someone who respects their position, follows principles, and understands hierarchy.","Someone who would sacrifice almost anything to protect their family or community.","Someone creative who isn't afraid to be different and enjoys what they do.","Someone willing to sacrifice for an ideal larger than their own life."],
+["Put your feelings aside and focus on doing the job correctly.","Try to establish enough trust to cooperate without unnecessary conflict.","Treat them as a rival and use the competition to push yourself.","Observe them and figure out how they think before deciding how to interact.","Keep interactions minimal and focus entirely on completing the objective.","Follow the established chain of command and let the structure determine how you interact.","Keep them at a distance from your people until they've proven trustworthy.","Try to make the situation less miserable by finding something amusing or interesting.","Understand why your values conflict and whether the disagreement reflects a larger problem."],
+["Make sure it is handled properly and given to whoever has authority over it.","Use it to protect yourself and the people around you.","Use it to improve your own abilities or equipment.","Study it and figure out exactly what it is and how it works.","Determine the most efficient way to use it for your current objective.","Find out who is supposed to possess it and what the established rules say.","Use it to benefit your family, friends, or community.","Experiment with it or turn it into something unique and interesting.","Consider how it could contribute to a much larger plan or cause."],
+["Politely but formally, while keeping clear boundaries.","Friendly and helpful unless they give you a reason not to trust them.","Respect them if they show competence and confidence.","Observe them and become comfortable once you've figured them out.","Keep interactions short and focused unless there's a reason to continue.","Treat them according to their position, behavior, and the rules governing the situation.","Be cautious until they prove they aren't a threat to your people.","Be expressive, welcoming, and interested in what makes them different.","Be interested in what they believe and whether they share your larger ideals."],
+["I can become too rigid about rules, standards, or responsibilities.","I care too much about other people and sometimes neglect myself.","I can become too competitive, stubborn, or obsessed with proving myself.","I overthink things and sometimes get lost in analysis.","I push myself too hard and have trouble stopping once I have a goal.","I can become too dependent on rules, authority, or a system of beliefs.","I can become extremely defensive or vengeful when someone hurts my people.","I can become distracted by creativity, entertainment, or doing things my own way.","I can become so focused on a larger goal that I lose sight of immediate consequences."],
+["Analyze the failure and figure out how to prevent it happening again.","Talk to the people around you and recover together.","Train harder until you can prove you won't fail the same way again.","Investigate exactly what caused the failure.","Accept it, adjust your approach, and continue toward the objective.","Accept the consequences and continue following the rules or path you've committed to.","Make sure the failure doesn't hurt the people who depend on you.","Turn the failure into something meaningful and refuse to let it ruin your spirit.","Ask whether the failure reveals something wrong with the larger goal or system."],
+["Determine exactly what happened and what consequences are appropriate.","Try to understand whether the relationship can be repaired before cutting them off.","Confront them directly and make them answer for what they did.","Investigate why they betrayed you and what information they had.","Cut them off and focus on preventing them from interfering with your objective.","Treat the betrayal according to whatever rules, agreements, or hierarchy were violated.","Take the betrayal personally, especially if they harmed your family or group.","Move forward and refuse to let it destroy your ability to enjoy life or create things.","Consider what caused the betrayal and whether larger circumstances made it inevitable."],
+["Creating something stable, organized, and reliable.","Building a life where the people I care about are safe and supported.","Becoming exceptionally strong, skilled, or independent.","Discovering knowledge or truths that most people don't understand.","Becoming capable of accomplishing extremely difficult objectives.","Becoming an important part of a powerful structure or fulfilling a predetermined purpose.","Building a secure future for my family or community.","Creating something memorable and living life according to my own expression.","Changing something much larger than myself or accomplishing a long-term plan."],
+["Figure out exactly what they need and give them a structured solution.","Stay with them and make sure they feel safe until the situation is resolved.","Help them become strong enough to handle the problem themselves next time.","Ask questions first so you understand their situation properly.","Solve the immediate problem quickly and efficiently.","Give them instructions and help them understand the rules they need to follow.","Treat them like one of your own and protect them from anyone threatening them.","Find an unconventional, creative, or entertaining solution.","Help them escape whatever larger situation is causing their suffering."],
+["Being reliable, responsible, and someone who kept things in order.","Being someone who protected others and never abandoned their friends.","Being exceptionally skilled, strong, or capable.","Being intelligent and discovering things others couldn't.","Being someone who never failed to accomplish an important objective.","Being respected because you understood your role and fulfilled it.","Being someone who protected their family and community no matter what.","Creating something memorable and living life authentically.","Contributing to something larger than yourself."],
+["Knowing you left the world more organized, stable, or reliable.","Knowing the people you loved were safer and happier because you were there.","Knowing you pushed yourself to become as capable and powerful as possible.","Knowing you discovered or preserved knowledge that would otherwise be lost.","Knowing you accomplished the goals you set, regardless of difficulty.","Knowing you fulfilled the role, purpose, or principles you committed yourself to.","Knowing your people survived and had something worth protecting because of you.","Knowing you created, experienced, or expressed something genuinely unique.","Knowing you accomplished something larger than yourself that can continue after you're gone."]
+];
+
+let q=0, answers=[];
+function render(){
+ document.getElementById("count").textContent=`Question ${q+1} of 15`;
+ document.getElementById("question").textContent=[
+ "You and several other people are suddenly thrown into a dangerous situation. What do you do first?","Someone you care about is being treated unfairly. How do you respond?","What motivates you the most?","Someone makes a serious mistake that affects you. What do you do?","What kind of person do you respect most?","You have to work with someone you dislike. What do you do?","You discover something extremely valuable. What do you do?","How do you normally treat strangers?","What is your biggest weakness?","You fail at something extremely important. What do you do?","Someone betrays you. How do you react?","What kind of goal would you most likely pursue?","Someone weaker than you asks for help. What do you do?","What do you want people to remember you for?","At the end of your life, what would make you feel like you truly succeeded?"
+ ][q];
+ const box=document.getElementById("choices");box.innerHTML="";
+ texts[q].forEach((t,i)=>{let b=document.createElement("button");b.className="choice";b.innerHTML=`${String.fromCharCode(65+i)}. ${t}<span class="factions">${groups[i][1].join(" • ")}</span>`;b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");answers[q]=i;document.getElementById("next").disabled=false};box.appendChild(b)});
+ document.getElementById("next").disabled=true;document.getElementById("bar").style.width=(q/15*100)+"%";
+}
+document.getElementById("next").onclick=()=>{if(q<14){q++;render()}else{showResult()}};
+function showResult(){
+ let s=Array(9).fill(0);answers.forEach(x=>s[x]++);
+ let order=s.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]),w=order[0][1];
+ document.getElementById("quiz").style.display="none";document.getElementById("result").style.display="block";
+ document.getElementById("winner").textContent=groups[w][0];
+ document.getElementById("desc").textContent=groups[w][2]+" Closest factions: "+groups[w][1].join(", ")+".";
+ document.getElementById("scores").innerHTML=order.map(([v,i])=>`<div class="score"><b>${groups[i][0]}</b> — ${v}/15<br><span class="small">${groups[i][1].join(" • ")}</span><div class="track"><div class="fill" style="width:${v/15*100}%"></div></div></div>`).join("");
+}
+function restart(){q=0;answers=[];document.getElementById("result").style.display="none";document.getElementById("quiz").style.display="block";render()}
+render();
+</script>
+</body>
+</html>
